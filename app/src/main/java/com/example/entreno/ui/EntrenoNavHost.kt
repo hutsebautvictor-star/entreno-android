@@ -1,0 +1,144 @@
+package com.example.entreno.ui
+
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.entreno.ui.account.LoginScreen
+import com.example.entreno.ui.account.ProfileScreen
+import com.example.entreno.ui.account.RegisterScreen
+import com.example.entreno.ui.routines.RoutineDetailScreen
+import com.example.entreno.ui.routines.RoutineEditorScreen
+import com.example.entreno.ui.routines.RoutineUiState
+import com.example.entreno.ui.routines.RoutineViewModel
+import com.example.entreno.ui.routines.RoutinesScreen
+import com.example.entreno.ui.training.HistoryScreen
+import com.example.entreno.ui.training.ProgressScreen
+import com.example.entreno.ui.training.WorkoutScreen
+
+private const val ROUTINE_ID = "routineId"
+private const val NEW_ROUTINE_ID = -1
+
+private enum class MainTab(val route: String, val label: String) {
+    Routines("routines", "Rutinas"),
+    History("history", "Historial"),
+    Progress("progress", "Progreso"),
+    Profile("profile", "Perfil"),
+}
+
+@Composable
+fun EntrenoNavHost(routineViewModel: RoutineViewModel) {
+    val navController = rememberNavController()
+    val currentEntry by navController.currentBackStackEntryAsState()
+    val selectedTab = MainTab.entries.indexOfFirst { it.route == currentEntry?.destination?.route }
+    val state by routineViewModel.uiState.collectAsStateWithLifecycle()
+    val routines = (state as? RoutineUiState.Ready)?.routines.orEmpty()
+    val onBack: () -> Unit = { navController.popBackStack() }
+
+    Scaffold(
+        bottomBar = {
+            if (selectedTab >= 0) {
+                PrimaryTabRow(
+                    selectedTabIndex = selectedTab,
+                    modifier = Modifier.navigationBarsPadding(),
+                ) {
+                    MainTab.entries.forEachIndexed { index, tab ->
+                        Tab(
+                            selected = selectedTab == index,
+                            text = { Text(tab.label) },
+                            onClick = {
+                                navController.navigate(tab.route) {
+                                    popUpTo(MainTab.Routines.route) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+        },
+    ) { padding ->
+        NavHost(
+            navController = navController,
+            startDestination = "login",
+            modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding),
+        ) {
+            composable("login") {
+                LoginScreen(
+                    onRegister = { navController.navigate("register") },
+                    onOpenDemo = {
+                        navController.navigate(MainTab.Routines.route) {
+                            popUpTo("login") { inclusive = true }
+                        }
+                    },
+                )
+            }
+            composable("register") { RegisterScreen(onBack) }
+            composable(MainTab.Routines.route) {
+                RoutinesScreen(
+                    state = state,
+                    onCreate = { navController.navigate("editor") },
+                    onRoutine = { id -> navController.navigate("routine/$id") },
+                )
+            }
+            composable(
+                route = "routine/{$ROUTINE_ID}",
+                arguments = listOf(navArgument(ROUTINE_ID) { type = NavType.IntType }),
+            ) { entry ->
+                val routineId = requireNotNull(entry.arguments).getInt(ROUTINE_ID)
+                RoutineDetailScreen(
+                    state = state,
+                    id = routineId,
+                    onBack = onBack,
+                    onEdit = { navController.navigate("editor?$ROUTINE_ID=$routineId") },
+                    onTrain = { navController.navigate("workout/$routineId") },
+                )
+            }
+            composable(
+                route = "editor?$ROUTINE_ID={$ROUTINE_ID}",
+                arguments = listOf(navArgument(ROUTINE_ID) {
+                    type = NavType.IntType
+                    defaultValue = NEW_ROUTINE_ID
+                }),
+            ) { entry ->
+                val routineId = requireNotNull(entry.arguments).getInt(ROUTINE_ID)
+                RoutineEditorScreen(
+                    routineId = routineId.takeUnless { it == NEW_ROUTINE_ID },
+                    routine = routines.find { it.id == routineId },
+                    onBack = onBack,
+                )
+            }
+            composable(
+                route = "workout/{$ROUTINE_ID}",
+                arguments = listOf(navArgument(ROUTINE_ID) { type = NavType.IntType }),
+            ) { entry ->
+                val routineId = requireNotNull(entry.arguments).getInt(ROUTINE_ID)
+                WorkoutScreen(routines.find { it.id == routineId }, onBack)
+            }
+            composable(MainTab.History.route) { HistoryScreen() }
+            composable(MainTab.Progress.route) { ProgressScreen() }
+            composable(MainTab.Profile.route) {
+                ProfileScreen {
+                    navController.navigate("login") {
+                        popUpTo(MainTab.Routines.route) { inclusive = true }
+                    }
+                }
+            }
+        }
+    }
+}

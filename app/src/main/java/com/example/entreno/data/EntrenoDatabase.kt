@@ -1,0 +1,27 @@
+package com.example.entreno.data
+
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import androidx.room.RoomDatabase
+import kotlinx.coroutines.flow.Flow
+
+@Entity(tableName = "routines")
+data class Routine(
+    @PrimaryKey val id: Int,
+    val name: String,
+    val exercises: String,
+)
+
+@Dao
+interface RoutineDao {
+    @Query("SELECT * FROM routines ORDER BY id")
+    fun observeRoutines(): Flow<List<Routine>>
+}
+
+@Database(entities = [Routine::class], version = 1)
+abstract class EntrenoDatabase : RoomDatabase() {
+    abstract fun routineDao(): RoutineDao
+}
