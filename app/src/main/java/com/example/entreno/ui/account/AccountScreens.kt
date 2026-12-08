@@ -6,17 +6,29 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import com.example.entreno.ui.OutlineSection
 import com.example.entreno.ui.Screen
 
 @Composable
 fun LoginScreen(onRegister: () -> Unit, onOpenDemo: () -> Unit) {
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+
     Screen("Entreno") {
         Text("Inicio de sesión")
-        AccountField("Correo electrónico")
-        AccountField("Contraseña")
-        Button(onClick = {}, enabled = false) { Text("Iniciar sesión") }
+        AccountField("Correo electrónico", email, { email = it })
+        AccountField("Contraseña", password, { password = it }, isPassword = true)
+        Button(
+            onClick = { /* Lo conectaremos más adelante */ },
+            enabled = email.isNotBlank() && password.isNotBlank(),
+        ) { Text("Iniciar sesión") }
         TextButton(onClick = onRegister) { Text("Crear cuenta") }
         Button(onClick = onOpenDemo) { Text("Ver demo") }
     }
@@ -24,11 +36,18 @@ fun LoginScreen(onRegister: () -> Unit, onOpenDemo: () -> Unit) {
 
 @Composable
 fun RegisterScreen(onBack: () -> Unit) {
+    var name by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+
     Screen("Crear cuenta", onBack) {
-        AccountField("Nombre")
-        AccountField("Correo electrónico")
-        AccountField("Contraseña")
-        Button(onClick = {}, enabled = false) { Text("Registrarse") }
+        AccountField("Nombre", name, { name = it })
+        AccountField("Correo electrónico", email, { email = it })
+        AccountField("Contraseña", password, { password = it }, isPassword = true)
+        Button(
+            onClick = { /* Lo conectaremos más adelante */ },
+            enabled = name.isNotBlank() && email.isNotBlank() && password.isNotBlank(),
+        ) { Text("Registrarse") }
     }
 }
 
@@ -42,12 +61,18 @@ fun ProfileScreen(onExitDemo: () -> Unit) {
 }
 
 @Composable
-private fun AccountField(label: String) {
+private fun AccountField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    isPassword: Boolean = false,
+) {
     OutlinedTextField(
-        value = "",
-        onValueChange = {},
+        value = value,
+        onValueChange = onValueChange,
         label = { Text(label) },
-        enabled = false,
+        singleLine = true,
+        visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
         modifier = Modifier.fillMaxWidth(),
     )
 }
