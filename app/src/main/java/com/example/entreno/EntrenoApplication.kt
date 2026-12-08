@@ -6,10 +6,12 @@ import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.entreno.data.EntrenoDatabase
 import com.example.entreno.data.RoutineRepository
+import com.example.entreno.data.UserRepository
 
 class EntrenoApplication : Application() {
-    val routineRepository by lazy {
-        val database = Room.databaseBuilder(this, EntrenoDatabase::class.java, "entreno.db")
+
+    private val database by lazy {
+        Room.databaseBuilder(this, EntrenoDatabase::class.java, "entreno.db")
             .addCallback(object : RoomDatabase.Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     // Room only inserts these examples when creating the demo database.
@@ -24,6 +26,8 @@ class EntrenoApplication : Application() {
                 }
             })
             .build()
-        RoutineRepository(database.routineDao())
     }
+
+    val routineRepository by lazy { RoutineRepository(database.routineDao()) }
+    val userRepository by lazy { UserRepository(database.userDao()) }
 }
