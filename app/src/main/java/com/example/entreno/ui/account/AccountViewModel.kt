@@ -65,6 +65,15 @@ class AccountViewModel(private val repository: UserRepository) : ViewModel() {
         }
     }
 
+    fun updateName(name: String) {
+        val user = _uiState.value.currentUser ?: return
+        if (name.isBlank()) return
+        viewModelScope.launch {
+            repository.updateName(user.id, name)
+            _uiState.update { it.copy(currentUser = user.copy(name = name.trim())) }
+        }
+    }
+
     fun clearError() {
         _uiState.update { it.copy(error = null) }
     }

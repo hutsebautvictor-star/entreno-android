@@ -25,4 +25,7 @@ interface UserDao {
 
     @Query("SELECT * FROM users WHERE id = :id")
     suspend fun findById(id: Int): User?
+
+    @Query("UPDATE users SET name = :name WHERE id = :id")
+    suspend fun updateName(id: Int, name: String)
 }

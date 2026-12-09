@@ -74,11 +74,32 @@ fun RegisterScreen(
 }
 
 @Composable
-fun ProfileScreen(onExitDemo: () -> Unit) {
+fun ProfileScreen(
+    state: AccountUiState,
+    onSaveName: (String) -> Unit,
+    onLogout: () -> Unit,
+) {
+    val user = state.currentUser
+
     Screen("Perfil y ajustes") {
-        OutlineSection("Perfil", "Usuario de demostración")
+        if (user == null) {
+            OutlineSection("Perfil", "Usuario de demostración")
+        } else {
+            OutlineSection(user.name, user.email)
+
+            var name by rememberSaveable(user.id) { mutableStateOf(user.name) }
+            AccountField("Nombre", name, { name = it })
+            Button(
+                onClick = { onSaveName(name) },
+                enabled = name.isNotBlank() && name.trim() != user.name,
+            ) { Text("Guardar nombre") }
+        }
+
         OutlineSection("Recordatorio de entrenamiento", "Aquí se configurarán el día y la hora.")
-        TextButton(onClick = onExitDemo) { Text("Salir de la demo") }
+
+        TextButton(onClick = onLogout) {
+            Text(if (user == null) "Salir de la demo" else "Cerrar sesión")
+        }
     }
 }
 

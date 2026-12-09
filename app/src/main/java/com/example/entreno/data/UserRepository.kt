@@ -32,6 +32,10 @@ class UserRepository(
         return if (id == NO_USER) null else userDao.findById(id)
     }
 
+    suspend fun updateName(id: Int, name: String) {
+        userDao.updateName(id, name.trim())
+    }
+
     fun logout() {
         session.edit().remove(KEY_USER_ID).apply()
     }

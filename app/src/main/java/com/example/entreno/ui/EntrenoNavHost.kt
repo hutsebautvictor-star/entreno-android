@@ -164,12 +164,16 @@ fun EntrenoNavHost(routineViewModel: RoutineViewModel, accountViewModel: Account
             composable(MainTab.History.route) { HistoryScreen() }
             composable(MainTab.Progress.route) { ProgressScreen() }
             composable(MainTab.Profile.route) {
-                ProfileScreen {
-                    accountViewModel.logout()
-                    navController.navigate("login") {
-                        popUpTo(MainTab.Routines.route) { inclusive = true }
-                    }
-                }
+                ProfileScreen(
+                    state = accountState,
+                    onSaveName = accountViewModel::updateName,
+                    onLogout = {
+                        accountViewModel.logout()
+                        navController.navigate("login") {
+                            popUpTo(MainTab.Routines.route) { inclusive = true }
+                        }
+                    },
+                )
             }
         }
     }
