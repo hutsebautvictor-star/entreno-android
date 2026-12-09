@@ -44,6 +44,24 @@ class AccountViewModel(private val repository: UserRepository) : ViewModel() {
         }
     }
 
+    fun login(email: String, password: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, error = null) }
+            val user = repository.login(email, password)
+            _uiState.update {
+                if (user == null) {
+                    it.copy(isLoading = false, error = "Correo o contraseña incorrectos")
+                } else {
+                    it.copy(isLoading = false, currentUser = user)
+                }
+            }
+        }
+    }
+
+    fun clearError() {
+        _uiState.update { it.copy(error = null) }
+    }
+
     fun logout() {
         _uiState.value = AccountUiState()
     }

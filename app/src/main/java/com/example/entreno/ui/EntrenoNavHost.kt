@@ -82,8 +82,20 @@ fun EntrenoNavHost(routineViewModel: RoutineViewModel, accountViewModel: Account
             modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding),
         ) {
             composable("login") {
+                LaunchedEffect(accountState.currentUser) {
+                    if (accountState.currentUser != null) {
+                        navController.navigate(MainTab.Routines.route) {
+                            popUpTo("login") { inclusive = true }
+                        }
+                    }
+                }
                 LoginScreen(
-                    onRegister = { navController.navigate("register") },
+                    state = accountState,
+                    onLogin = accountViewModel::login,
+                    onRegister = {
+                        accountViewModel.clearError()
+                        navController.navigate("register")
+                    },
                     onOpenDemo = {
                         navController.navigate(MainTab.Routines.route) {
                             popUpTo("login") { inclusive = true }
@@ -102,7 +114,10 @@ fun EntrenoNavHost(routineViewModel: RoutineViewModel, accountViewModel: Account
                 RegisterScreen(
                     state = accountState,
                     onRegister = accountViewModel::register,
-                    onBack = onBack,
+                    onBack = {
+                        accountViewModel.clearError()
+                        navController.popBackStack()
+                    },
                 )
             }
             composable(MainTab.Routines.route) {

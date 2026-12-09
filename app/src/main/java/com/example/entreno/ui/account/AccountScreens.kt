@@ -18,7 +18,12 @@ import com.example.entreno.ui.Screen
 import androidx.compose.material3.MaterialTheme
 
 @Composable
-fun LoginScreen(onRegister: () -> Unit, onOpenDemo: () -> Unit) {
+fun LoginScreen(
+    state: AccountUiState,
+    onLogin: (String, String) -> Unit,
+    onRegister: () -> Unit,
+    onOpenDemo: () -> Unit,
+) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
 
@@ -26,10 +31,11 @@ fun LoginScreen(onRegister: () -> Unit, onOpenDemo: () -> Unit) {
         Text("Inicio de sesión")
         AccountField("Correo electrónico", email, { email = it })
         AccountField("Contraseña", password, { password = it }, isPassword = true)
+        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Button(
-            onClick = { /* Lo conectaremos más adelante */ },
-            enabled = email.isNotBlank() && password.isNotBlank(),
-        ) { Text("Iniciar sesión") }
+            onClick = { onLogin(email, password) },
+            enabled = !state.isLoading && email.isNotBlank() && password.isNotBlank(),
+        ) { Text(if (state.isLoading) "Entrando..." else "Iniciar sesión") }
         TextButton(onClick = onRegister) { Text("Crear cuenta") }
         Button(onClick = onOpenDemo) { Text("Ver demo") }
     }
