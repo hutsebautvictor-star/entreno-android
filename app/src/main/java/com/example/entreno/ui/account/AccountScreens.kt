@@ -16,6 +16,10 @@ import androidx.compose.ui.text.input.VisualTransformation
 import com.example.entreno.ui.OutlineSection
 import com.example.entreno.ui.Screen
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.Alignment
 
 @Composable
 fun LoginScreen(
@@ -24,6 +28,12 @@ fun LoginScreen(
     onRegister: () -> Unit,
     onOpenDemo: () -> Unit,
 ) {
+    if (state.isCheckingSession) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        return
+    }
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
 

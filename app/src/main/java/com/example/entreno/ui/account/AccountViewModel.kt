@@ -12,15 +12,22 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class AccountUiState(
+    val isCheckingSession: Boolean = true,
     val isLoading: Boolean = false,
     val error: String? = null,
     val currentUser: User? = null,
 )
-
 class AccountViewModel(private val repository: UserRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AccountUiState())
     val uiState: StateFlow<AccountUiState> = _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val user = repository.loggedUser()
+            _uiState.update { it.copy(isCheckingSession = false, currentUser = user) }
+        }
+    }
 
     fun register(name: String, email: String, password: String) {
         if (!Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()) {
@@ -63,6 +70,7 @@ class AccountViewModel(private val repository: UserRepository) : ViewModel() {
     }
 
     fun logout() {
-        _uiState.value = AccountUiState()
+        repository.logout()
+        _uiState.value = AccountUiState(isCheckingSession = false)
     }
 }

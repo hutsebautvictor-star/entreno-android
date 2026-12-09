@@ -29,5 +29,7 @@ class EntrenoApplication : Application() {
     }
 
     val routineRepository by lazy { RoutineRepository(database.routineDao()) }
-    val userRepository by lazy { UserRepository(database.userDao()) }
+    val userRepository by lazy {
+        UserRepository(database.userDao(), getSharedPreferences("session", MODE_PRIVATE))
+    }
 }
