@@ -1,11 +1,17 @@
 package com.example.entreno.data
 
 import android.content.SharedPreferences
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 import java.security.MessageDigest
 
 class UserRepository(
     private val userDao: UserDao,
     private val session: SharedPreferences,
+    private val photosDir: File,
 ) {
 
     /** Devuelve el usuario creado, o null si el email ya existe. */
@@ -36,6 +42,15 @@ class UserRepository(
         userDao.updateName(id, name.trim())
     }
 
+    suspend fun saveProfilePhoto(userId: Int, photo: Bitmap) = withContext(Dispatchers.IO) {
+        photoFile(userId).outputStream().use { photo.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+    }
+
+    suspend fun loadProfilePhoto(userId: Int): Bitmap? = withContext(Dispatchers.IO) {
+        val file = photoFile(userId)
+        if (file.exists()) BitmapFactory.decodeFile(file.path) else null
+    }
+
     fun logout() {
         session.edit().remove(KEY_USER_ID).apply()
     }
@@ -43,6 +58,8 @@ class UserRepository(
     private fun saveSession(id: Int) {
         session.edit().putInt(KEY_USER_ID, id).apply()
     }
+
+    private fun photoFile(userId: Int) = File(photosDir, "profile_$userId.jpg")
 
     private fun hash(password: String): String =
         MessageDigest.getInstance("SHA-256")

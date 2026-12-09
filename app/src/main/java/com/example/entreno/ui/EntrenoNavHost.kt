@@ -174,6 +174,7 @@ fun EntrenoNavHost(
                     state = accountState,
                     settings = settings,
                     onSaveName = accountViewModel::updateName,
+                    onPhotoTaken = accountViewModel::updatePhoto,
                     onThemeMode = settingsViewModel::setThemeMode,
                     onWeightUnit = settingsViewModel::setWeightUnit,
                     onLogout = {

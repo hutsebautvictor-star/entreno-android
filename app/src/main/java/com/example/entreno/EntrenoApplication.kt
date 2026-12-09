@@ -31,7 +31,7 @@ class EntrenoApplication : Application() {
 
     val routineRepository by lazy { RoutineRepository(database.routineDao()) }
     val userRepository by lazy {
-        UserRepository(database.userDao(), getSharedPreferences("session", MODE_PRIVATE))
+        UserRepository(database.userDao(), getSharedPreferences("session", MODE_PRIVATE), filesDir)
     }
     val settingsRepository by lazy {
         SettingsRepository(getSharedPreferences("settings", MODE_PRIVATE))

@@ -1,8 +1,25 @@
 package com.example.entreno.ui.account
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -10,22 +27,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import com.example.entreno.ui.OutlineSection
-import com.example.entreno.ui.Screen
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.ui.Alignment
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.ui.unit.dp
 import com.example.entreno.data.Settings
 import com.example.entreno.data.ThemeMode
 import com.example.entreno.data.WeightUnit
+import com.example.entreno.ui.OutlineSection
+import com.example.entreno.ui.Screen
 
 @Composable
 fun LoginScreen(
@@ -40,6 +55,7 @@ fun LoginScreen(
         }
         return
     }
+
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
 
@@ -84,6 +100,7 @@ fun ProfileScreen(
     state: AccountUiState,
     settings: Settings,
     onSaveName: (String) -> Unit,
+    onPhotoTaken: (Bitmap) -> Unit,
     onThemeMode: (ThemeMode) -> Unit,
     onWeightUnit: (WeightUnit) -> Unit,
     onLogout: () -> Unit,
@@ -94,6 +111,7 @@ fun ProfileScreen(
         if (user == null) {
             OutlineSection("Perfil", "Usuario de demostración")
         } else {
+            ProfilePhoto(state.photo, onPhotoTaken)
             OutlineSection(user.name, user.email)
 
             var name by rememberSaveable(user.id) { mutableStateOf(user.name) }
@@ -126,6 +144,49 @@ fun ProfileScreen(
 
         TextButton(onClick = onLogout) {
             Text(if (user == null) "Salir de la demo" else "Cerrar sesión")
+        }
+    }
+}
+
+@Composable
+private fun ProfilePhoto(photo: Bitmap?, onPhotoTaken: (Bitmap) -> Unit) {
+    val context = LocalContext.current
+    var permissionDenied by rememberSaveable { mutableStateOf(false) }
+
+    val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap ->
+        if (bitmap != null) onPhotoTaken(bitmap)
+    }
+    val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        permissionDenied = !granted
+        if (granted) takePhoto.launch(null)
+    }
+
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (photo != null) {
+            Image(
+                bitmap = photo.asImageBitmap(),
+                contentDescription = "Foto de perfil",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.size(120.dp).clip(CircleShape),
+            )
+        } else {
+            Box(
+                Modifier.size(120.dp).clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                contentAlignment = Alignment.Center,
+            ) { Text("Sin foto") }
+        }
+        TextButton(onClick = {
+            val hasPermission = context.checkSelfPermission(Manifest.permission.CAMERA) ==
+                    PackageManager.PERMISSION_GRANTED
+            if (hasPermission) takePhoto.launch(null) else askPermission.launch(Manifest.permission.CAMERA)
+        }) { Text(if (photo == null) "Hacer foto" else "Cambiar foto") }
+        if (permissionDenied) {
+            Text(
+                "Sin permiso de cámara no se puede hacer la foto. Puedes activarlo en los ajustes del móvil.",
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
 }
