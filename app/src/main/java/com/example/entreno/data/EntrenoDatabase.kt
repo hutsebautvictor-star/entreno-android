@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
 import kotlinx.coroutines.flow.Flow
+import androidx.room.AutoMigration
 
 @Entity(tableName = "routines")
 data class Routine(
@@ -21,7 +22,12 @@ interface RoutineDao {
     fun observeRoutines(): Flow<List<Routine>>
 }
 
-@Database(entities = [Routine::class], version = 1)
+@Database(
+    entities = [Routine::class, User::class],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class EntrenoDatabase : RoomDatabase() {
     abstract fun routineDao(): RoutineDao
+    abstract fun userDao(): UserDao
 }
