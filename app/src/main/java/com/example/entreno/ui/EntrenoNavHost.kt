@@ -31,6 +31,7 @@ import com.example.entreno.ui.training.ProgressScreen
 import com.example.entreno.ui.training.WorkoutScreen
 import androidx.compose.runtime.LaunchedEffect
 import com.example.entreno.ui.account.AccountViewModel
+import com.example.entreno.ui.account.SettingsViewModel
 
 private const val ROUTINE_ID = "routineId"
 private const val NEW_ROUTINE_ID = -1
@@ -43,8 +44,13 @@ private enum class MainTab(val route: String, val label: String) {
 }
 
 @Composable
-fun EntrenoNavHost(routineViewModel: RoutineViewModel, accountViewModel: AccountViewModel) {
+fun EntrenoNavHost(
+    routineViewModel: RoutineViewModel,
+    accountViewModel: AccountViewModel,
+    settingsViewModel: SettingsViewModel,
+) {
     val accountState by accountViewModel.uiState.collectAsStateWithLifecycle()
+    val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val currentEntry by navController.currentBackStackEntryAsState()
     val selectedTab = MainTab.entries.indexOfFirst { it.route == currentEntry?.destination?.route }
@@ -82,8 +88,20 @@ fun EntrenoNavHost(routineViewModel: RoutineViewModel, accountViewModel: Account
             modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding),
         ) {
             composable("login") {
+                LaunchedEffect(accountState.currentUser) {
+                    if (accountState.currentUser != null) {
+                        navController.navigate(MainTab.Routines.route) {
+                            popUpTo("login") { inclusive = true }
+                        }
+                    }
+                }
                 LoginScreen(
-                    onRegister = { navController.navigate("register") },
+                    state = accountState,
+                    onLogin = accountViewModel::login,
+                    onRegister = {
+                        accountViewModel.clearError()
+                        navController.navigate("register")
+                    },
                     onOpenDemo = {
                         navController.navigate(MainTab.Routines.route) {
                             popUpTo("login") { inclusive = true }
@@ -102,7 +120,10 @@ fun EntrenoNavHost(routineViewModel: RoutineViewModel, accountViewModel: Account
                 RegisterScreen(
                     state = accountState,
                     onRegister = accountViewModel::register,
-                    onBack = onBack,
+                    onBack = {
+                        accountViewModel.clearError()
+                        navController.popBackStack()
+                    },
                 )
             }
             composable(MainTab.Routines.route) {
@@ -149,12 +170,20 @@ fun EntrenoNavHost(routineViewModel: RoutineViewModel, accountViewModel: Account
             composable(MainTab.History.route) { HistoryScreen() }
             composable(MainTab.Progress.route) { ProgressScreen() }
             composable(MainTab.Profile.route) {
-                ProfileScreen {
-                    accountViewModel.logout()
-                    navController.navigate("login") {
-                        popUpTo(MainTab.Routines.route) { inclusive = true }
-                    }
-                }
+                ProfileScreen(
+                    state = accountState,
+                    settings = settings,
+                    onSaveName = accountViewModel::updateName,
+                    onPhotoTaken = accountViewModel::updatePhoto,
+                    onThemeMode = settingsViewModel::setThemeMode,
+                    onWeightUnit = settingsViewModel::setWeightUnit,
+                    onLogout = {
+                        accountViewModel.logout()
+                        navController.navigate("login") {
+                            popUpTo(MainTab.Routines.route) { inclusive = true }
+                        }
+                    },
+                )
             }
         }
     }
