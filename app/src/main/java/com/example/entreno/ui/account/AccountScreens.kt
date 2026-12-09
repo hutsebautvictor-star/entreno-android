@@ -15,6 +15,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import com.example.entreno.ui.OutlineSection
 import com.example.entreno.ui.Screen
+import androidx.compose.material3.MaterialTheme
 
 @Composable
 fun LoginScreen(onRegister: () -> Unit, onOpenDemo: () -> Unit) {
@@ -35,7 +36,11 @@ fun LoginScreen(onRegister: () -> Unit, onOpenDemo: () -> Unit) {
 }
 
 @Composable
-fun RegisterScreen(onBack: () -> Unit) {
+fun RegisterScreen(
+    state: AccountUiState,
+    onRegister: (String, String, String) -> Unit,
+    onBack: () -> Unit,
+) {
     var name by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
@@ -44,10 +49,11 @@ fun RegisterScreen(onBack: () -> Unit) {
         AccountField("Nombre", name, { name = it })
         AccountField("Correo electrónico", email, { email = it })
         AccountField("Contraseña", password, { password = it }, isPassword = true)
+        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Button(
-            onClick = { /* Lo conectaremos más adelante */ },
-            enabled = name.isNotBlank() && email.isNotBlank() && password.isNotBlank(),
-        ) { Text("Registrarse") }
+            onClick = { onRegister(name, email, password) },
+            enabled = !state.isLoading && name.isNotBlank() && email.isNotBlank() && password.isNotBlank(),
+        ) { Text(if (state.isLoading) "Creando cuenta..." else "Registrarse") }
     }
 }
 

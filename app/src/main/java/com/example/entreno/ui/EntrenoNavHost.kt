@@ -29,6 +29,8 @@ import com.example.entreno.ui.routines.RoutinesScreen
 import com.example.entreno.ui.training.HistoryScreen
 import com.example.entreno.ui.training.ProgressScreen
 import com.example.entreno.ui.training.WorkoutScreen
+import androidx.compose.runtime.LaunchedEffect
+import com.example.entreno.ui.account.AccountViewModel
 
 private const val ROUTINE_ID = "routineId"
 private const val NEW_ROUTINE_ID = -1
@@ -41,7 +43,8 @@ private enum class MainTab(val route: String, val label: String) {
 }
 
 @Composable
-fun EntrenoNavHost(routineViewModel: RoutineViewModel) {
+fun EntrenoNavHost(routineViewModel: RoutineViewModel, accountViewModel: AccountViewModel) {
+    val accountState by accountViewModel.uiState.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val currentEntry by navController.currentBackStackEntryAsState()
     val selectedTab = MainTab.entries.indexOfFirst { it.route == currentEntry?.destination?.route }
@@ -88,7 +91,20 @@ fun EntrenoNavHost(routineViewModel: RoutineViewModel) {
                     },
                 )
             }
-            composable("register") { RegisterScreen(onBack) }
+            composable("register") {
+                LaunchedEffect(accountState.currentUser) {
+                    if (accountState.currentUser != null) {
+                        navController.navigate(MainTab.Routines.route) {
+                            popUpTo("login") { inclusive = true }
+                        }
+                    }
+                }
+                RegisterScreen(
+                    state = accountState,
+                    onRegister = accountViewModel::register,
+                    onBack = onBack,
+                )
+            }
             composable(MainTab.Routines.route) {
                 RoutinesScreen(
                     state = state,
@@ -134,6 +150,7 @@ fun EntrenoNavHost(routineViewModel: RoutineViewModel) {
             composable(MainTab.Progress.route) { ProgressScreen() }
             composable(MainTab.Profile.route) {
                 ProfileScreen {
+                    accountViewModel.logout()
                     navController.navigate("login") {
                         popUpTo(MainTab.Routines.route) { inclusive = true }
                     }
