@@ -20,6 +20,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.ui.Alignment
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import com.example.entreno.data.Settings
+import com.example.entreno.data.ThemeMode
+import com.example.entreno.data.WeightUnit
 
 @Composable
 fun LoginScreen(
@@ -76,7 +82,10 @@ fun RegisterScreen(
 @Composable
 fun ProfileScreen(
     state: AccountUiState,
+    settings: Settings,
     onSaveName: (String) -> Unit,
+    onThemeMode: (ThemeMode) -> Unit,
+    onWeightUnit: (WeightUnit) -> Unit,
     onLogout: () -> Unit,
 ) {
     val user = state.currentUser
@@ -95,10 +104,41 @@ fun ProfileScreen(
             ) { Text("Guardar nombre") }
         }
 
+        Text("Tema", style = MaterialTheme.typography.titleMedium)
+        ChoiceRow(
+            options = listOf(
+                ThemeMode.SYSTEM to "Sistema",
+                ThemeMode.LIGHT to "Claro",
+                ThemeMode.DARK to "Oscuro",
+            ),
+            selected = settings.themeMode,
+            onSelect = onThemeMode,
+        )
+
+        Text("Unidades de peso", style = MaterialTheme.typography.titleMedium)
+        ChoiceRow(
+            options = listOf(WeightUnit.KG to "kg", WeightUnit.LB to "lb"),
+            selected = settings.weightUnit,
+            onSelect = onWeightUnit,
+        )
+
         OutlineSection("Recordatorio de entrenamiento", "Aquí se configurarán el día y la hora.")
 
         TextButton(onClick = onLogout) {
             Text(if (user == null) "Salir de la demo" else "Cerrar sesión")
+        }
+    }
+}
+
+@Composable
+private fun <T> ChoiceRow(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        options.forEachIndexed { index, (value, label) ->
+            SegmentedButton(
+                selected = value == selected,
+                onClick = { onSelect(value) },
+                shape = SegmentedButtonDefaults.itemShape(index, options.size),
+            ) { Text(label) }
         }
     }
 }

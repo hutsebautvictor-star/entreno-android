@@ -7,6 +7,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.entreno.data.EntrenoDatabase
 import com.example.entreno.data.RoutineRepository
 import com.example.entreno.data.UserRepository
+import com.example.entreno.data.SettingsRepository
 
 class EntrenoApplication : Application() {
 
@@ -31,5 +32,8 @@ class EntrenoApplication : Application() {
     val routineRepository by lazy { RoutineRepository(database.routineDao()) }
     val userRepository by lazy {
         UserRepository(database.userDao(), getSharedPreferences("session", MODE_PRIVATE))
+    }
+    val settingsRepository by lazy {
+        SettingsRepository(getSharedPreferences("settings", MODE_PRIVATE))
     }
 }

@@ -31,6 +31,7 @@ import com.example.entreno.ui.training.ProgressScreen
 import com.example.entreno.ui.training.WorkoutScreen
 import androidx.compose.runtime.LaunchedEffect
 import com.example.entreno.ui.account.AccountViewModel
+import com.example.entreno.ui.account.SettingsViewModel
 
 private const val ROUTINE_ID = "routineId"
 private const val NEW_ROUTINE_ID = -1
@@ -43,8 +44,13 @@ private enum class MainTab(val route: String, val label: String) {
 }
 
 @Composable
-fun EntrenoNavHost(routineViewModel: RoutineViewModel, accountViewModel: AccountViewModel) {
+fun EntrenoNavHost(
+    routineViewModel: RoutineViewModel,
+    accountViewModel: AccountViewModel,
+    settingsViewModel: SettingsViewModel,
+) {
     val accountState by accountViewModel.uiState.collectAsStateWithLifecycle()
+    val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val currentEntry by navController.currentBackStackEntryAsState()
     val selectedTab = MainTab.entries.indexOfFirst { it.route == currentEntry?.destination?.route }
@@ -166,7 +172,10 @@ fun EntrenoNavHost(routineViewModel: RoutineViewModel, accountViewModel: Account
             composable(MainTab.Profile.route) {
                 ProfileScreen(
                     state = accountState,
+                    settings = settings,
                     onSaveName = accountViewModel::updateName,
+                    onThemeMode = settingsViewModel::setThemeMode,
+                    onWeightUnit = settingsViewModel::setWeightUnit,
                     onLogout = {
                         accountViewModel.logout()
                         navController.navigate("login") {
