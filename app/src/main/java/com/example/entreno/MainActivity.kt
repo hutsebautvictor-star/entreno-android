@@ -26,7 +26,7 @@ class MainActivity : ComponentActivity() {
         val factory = viewModelFactory {
             initializer { RoutineViewModel(app.routineRepository) }
             initializer { AccountViewModel(app.userRepository) }
-            initializer { SettingsViewModel(app.settingsRepository) }
+            initializer { SettingsViewModel(app.settingsRepository, app.reminderScheduler) }
         }
         val provider = ViewModelProvider(this, factory)
         val routineViewModel = provider[RoutineViewModel::class.java]

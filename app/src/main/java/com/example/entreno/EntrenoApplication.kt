@@ -8,6 +8,7 @@ import com.example.entreno.data.EntrenoDatabase
 import com.example.entreno.data.RoutineRepository
 import com.example.entreno.data.UserRepository
 import com.example.entreno.data.SettingsRepository
+import com.example.entreno.reminders.ReminderScheduler
 
 class EntrenoApplication : Application() {
 
@@ -36,4 +37,5 @@ class EntrenoApplication : Application() {
     val settingsRepository by lazy {
         SettingsRepository(getSharedPreferences("settings", MODE_PRIVATE))
     }
+    val reminderScheduler by lazy { ReminderScheduler(this) }
 }
