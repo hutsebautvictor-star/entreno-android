@@ -177,6 +177,7 @@ fun EntrenoNavHost(
                     onPhotoTaken = accountViewModel::updatePhoto,
                     onThemeMode = settingsViewModel::setThemeMode,
                     onWeightUnit = settingsViewModel::setWeightUnit,
+                    onReminderChange = settingsViewModel::setReminder,
                     onLogout = {
                         accountViewModel.logout()
                         navController.navigate("login") {

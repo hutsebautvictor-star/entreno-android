@@ -41,6 +41,10 @@ import com.example.entreno.data.ThemeMode
 import com.example.entreno.data.WeightUnit
 import com.example.entreno.ui.OutlineSection
 import com.example.entreno.ui.Screen
+import android.app.TimePickerDialog
+import android.os.Build
+import androidx.compose.material3.MultiChoiceSegmentedButtonRow
+import java.util.Calendar
 
 @Composable
 fun LoginScreen(
@@ -103,6 +107,7 @@ fun ProfileScreen(
     onPhotoTaken: (Bitmap) -> Unit,
     onThemeMode: (ThemeMode) -> Unit,
     onWeightUnit: (WeightUnit) -> Unit,
+    onReminderChange: (Set<Int>, Int, Int) -> Unit,
     onLogout: () -> Unit,
 ) {
     val user = state.currentUser
@@ -140,7 +145,7 @@ fun ProfileScreen(
             onSelect = onWeightUnit,
         )
 
-        OutlineSection("Recordatorio de entrenamiento", "Aquí se configurarán el día y la hora.")
+        ReminderSection(settings, onReminderChange)
 
         TextButton(onClick = onLogout) {
             Text(if (user == null) "Salir de la demo" else "Cerrar sesión")
@@ -219,4 +224,61 @@ private fun AccountField(
         visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+@Composable
+private fun ReminderSection(settings: Settings, onReminderChange: (Set<Int>, Int, Int) -> Unit) {
+    val context = LocalContext.current
+    var permissionDenied by rememberSaveable { mutableStateOf(false) }
+    val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        permissionDenied = !granted
+    }
+    val days = listOf(
+        Calendar.MONDAY to "L", Calendar.TUESDAY to "M", Calendar.WEDNESDAY to "X",
+        Calendar.THURSDAY to "J", Calendar.FRIDAY to "V", Calendar.SATURDAY to "S",
+        Calendar.SUNDAY to "D",
+    )
+
+    Text("Recordatorio de entrenamiento", style = MaterialTheme.typography.titleMedium)
+    MultiChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        days.forEachIndexed { index, (day, label) ->
+            val selected = day in settings.reminderDays
+            SegmentedButton(
+                checked = selected,
+                onCheckedChange = {
+                    val newDays = if (selected) settings.reminderDays - day else settings.reminderDays + day
+                    onReminderChange(newDays, settings.reminderHour, settings.reminderMinute)
+                    val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                            PackageManager.PERMISSION_GRANTED
+                    if (newDays.isNotEmpty() && needsPermission) {
+                        askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                },
+                shape = SegmentedButtonDefaults.itemShape(index, days.size),
+                icon = {},
+            ) { Text(label) }
+        }
+    }
+    TextButton(onClick = {
+        TimePickerDialog(
+            context,
+            { _, hour, minute -> onReminderChange(settings.reminderDays, hour, minute) },
+            settings.reminderHour,
+            settings.reminderMinute,
+            true,
+        ).show()
+    }) { Text("Hora: %02d:%02d".format(settings.reminderHour, settings.reminderMinute)) }
+    Text(
+        if (settings.reminderDays.isEmpty()) "Elige al menos un día para activar el recordatorio."
+        else "Te avisaremos los días marcados a esa hora.",
+        style = MaterialTheme.typography.bodySmall,
+    )
+    if (permissionDenied) {
+        Text(
+            "Sin permiso de notificaciones no recibirás los avisos. Puedes activarlo en los ajustes del móvil.",
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
 }
