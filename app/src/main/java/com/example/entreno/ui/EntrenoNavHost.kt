@@ -26,8 +26,12 @@ import com.example.entreno.ui.routines.RoutineEditorScreen
 import com.example.entreno.ui.routines.RoutineUiState
 import com.example.entreno.ui.routines.RoutineViewModel
 import com.example.entreno.ui.routines.RoutinesScreen
-import com.example.entreno.ui.training.HistoryScreen
-import com.example.entreno.ui.training.ProgressScreen
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.entreno.data.WorkoutRepository
+import com.example.entreno.ui.progress.HistoryScreen
+import com.example.entreno.ui.progress.ProgressScreen
+import com.example.entreno.ui.progress.ProgressViewModel
+import com.example.entreno.ui.training.WorkoutViewModel
 import com.example.entreno.ui.training.WorkoutScreen
 import androidx.compose.runtime.LaunchedEffect
 import com.example.entreno.ui.account.AccountViewModel
@@ -48,8 +52,10 @@ fun EntrenoNavHost(
     routineViewModel: RoutineViewModel,
     accountViewModel: AccountViewModel,
     settingsViewModel: SettingsViewModel,
+    workoutRepository: WorkoutRepository,
 ) {
     val accountState by accountViewModel.uiState.collectAsStateWithLifecycle()
+    val userId = accountState.currentUser?.id
     val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val currentEntry by navController.currentBackStackEntryAsState()
@@ -165,10 +171,29 @@ fun EntrenoNavHost(
                 arguments = listOf(navArgument(ROUTINE_ID) { type = NavType.IntType }),
             ) { entry ->
                 val routineId = requireNotNull(entry.arguments).getInt(ROUTINE_ID)
-                WorkoutScreen(routines.find { it.id == routineId }, onBack)
+                val workout = viewModel(key = "workout-$userId") {
+                    WorkoutViewModel(workoutRepository, userId)
+                }
+                WorkoutScreen(routines.find { it.id == routineId }, settings.weightUnit, workout, onBack) {
+                    navController.navigate(MainTab.Progress.route) {
+                        popUpTo(MainTab.Routines.route)
+                    }
+                }
             }
-            composable(MainTab.History.route) { HistoryScreen() }
-            composable(MainTab.Progress.route) { ProgressScreen() }
+            composable(MainTab.History.route) {
+                val progress = viewModel(key = "history-$userId") {
+                    ProgressViewModel(workoutRepository, userId)
+                }
+                val history by progress.state.collectAsStateWithLifecycle()
+                HistoryScreen(history, settings.weightUnit, userId == null)
+            }
+            composable(MainTab.Progress.route) {
+                val progress = viewModel(key = "progress-$userId") {
+                    ProgressViewModel(workoutRepository, userId)
+                }
+                val stats by progress.state.collectAsStateWithLifecycle()
+                ProgressScreen(stats, settings.weightUnit, userId == null)
+            }
             composable(MainTab.Profile.route) {
                 ProfileScreen(
                     state = accountState,
