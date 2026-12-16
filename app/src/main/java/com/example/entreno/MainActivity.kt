@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
             }
             EntrenoTheme(darkTheme = darkTheme) {
-                EntrenoNavHost(routineViewModel, accountViewModel, settingsViewModel)
+                EntrenoNavHost(routineViewModel, accountViewModel, settingsViewModel, app.workoutRepository)
             }
         }
     }

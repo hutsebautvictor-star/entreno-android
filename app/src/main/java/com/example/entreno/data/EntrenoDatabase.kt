@@ -23,11 +23,12 @@ interface RoutineDao {
 }
 
 @Database(
-    entities = [Routine::class, User::class],
-    version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    entities = [Routine::class, User::class, WorkoutSession::class, WorkoutSet::class],
+    version = 3,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class EntrenoDatabase : RoomDatabase() {
     abstract fun routineDao(): RoutineDao
     abstract fun userDao(): UserDao
+    abstract fun workoutDao(): WorkoutDao
 }

@@ -8,6 +8,8 @@ import com.example.entreno.data.EntrenoDatabase
 import com.example.entreno.data.RoutineRepository
 import com.example.entreno.data.UserRepository
 import com.example.entreno.data.SettingsRepository
+import com.example.entreno.data.WorkoutRepository
+import com.example.entreno.data.sampleRoutines
 import com.example.entreno.reminders.ReminderScheduler
 
 class EntrenoApplication : Application() {
@@ -16,21 +18,19 @@ class EntrenoApplication : Application() {
         Room.databaseBuilder(this, EntrenoDatabase::class.java, "entreno.db")
             .addCallback(object : RoomDatabase.Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
-                    // Room only inserts these examples when creating the demo database.
-                    db.execSQL(
-                        "INSERT INTO routines (id, name, exercises) VALUES (?, ?, ?)",
-                        arrayOf<Any>(1, "Tren superior", "Press de banca · Remo con mancuerna"),
-                    )
-                    db.execSQL(
-                        "INSERT INTO routines (id, name, exercises) VALUES (?, ?, ?)",
-                        arrayOf<Any>(2, "Pierna", "Sentadilla · Prensa"),
-                    )
+                    for (routine in sampleRoutines) {
+                        db.execSQL(
+                            "INSERT INTO routines (id, name, exercises) VALUES (?, ?, ?)",
+                            arrayOf<Any>(routine.id, routine.name, routine.exercises),
+                        )
+                    }
                 }
             })
             .build()
     }
 
     val routineRepository by lazy { RoutineRepository(database.routineDao()) }
+    val workoutRepository by lazy { WorkoutRepository(database.workoutDao()) }
     val userRepository by lazy {
         UserRepository(database.userDao(), getSharedPreferences("session", MODE_PRIVATE), filesDir)
     }
