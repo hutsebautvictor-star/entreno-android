@@ -9,33 +9,33 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.entreno.data.WorkoutRepository
+import com.example.entreno.ui.account.AccountViewModel
 import com.example.entreno.ui.account.LoginScreen
 import com.example.entreno.ui.account.ProfileScreen
 import com.example.entreno.ui.account.RegisterScreen
+import com.example.entreno.ui.account.SettingsViewModel
+import com.example.entreno.ui.progress.HistoryScreen
+import com.example.entreno.ui.progress.ProgressScreen
+import com.example.entreno.ui.progress.ProgressViewModel
 import com.example.entreno.ui.routines.RoutineDetailScreen
 import com.example.entreno.ui.routines.RoutineEditorScreen
 import com.example.entreno.ui.routines.RoutineUiState
 import com.example.entreno.ui.routines.RoutineViewModel
 import com.example.entreno.ui.routines.RoutinesScreen
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.entreno.data.WorkoutRepository
-import com.example.entreno.ui.progress.HistoryScreen
-import com.example.entreno.ui.progress.ProgressScreen
-import com.example.entreno.ui.progress.ProgressViewModel
-import com.example.entreno.ui.training.WorkoutViewModel
 import com.example.entreno.ui.training.WorkoutScreen
-import androidx.compose.runtime.LaunchedEffect
-import com.example.entreno.ui.account.AccountViewModel
-import com.example.entreno.ui.account.SettingsViewModel
+import com.example.entreno.ui.training.WorkoutViewModel
 
 private const val ROUTINE_ID = "routineId"
 private const val NEW_ROUTINE_ID = -1
@@ -163,6 +163,7 @@ fun EntrenoNavHost(
                 RoutineEditorScreen(
                     routineId = routineId.takeUnless { it == NEW_ROUTINE_ID },
                     routine = routines.find { it.id == routineId },
+                    onSave = routineViewModel::saveRoutine,
                     onBack = onBack,
                 )
             }

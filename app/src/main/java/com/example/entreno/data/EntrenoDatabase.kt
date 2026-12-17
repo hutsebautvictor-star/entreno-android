@@ -1,13 +1,16 @@
 package com.example.entreno.data
 
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
+import androidx.room.Delete
 import androidx.room.Entity
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
 import kotlinx.coroutines.flow.Flow
-import androidx.room.AutoMigration
 
 @Entity(tableName = "routines")
 data class Routine(
@@ -20,6 +23,12 @@ data class Routine(
 interface RoutineDao {
     @Query("SELECT * FROM routines ORDER BY id")
     fun observeRoutines(): Flow<List<Routine>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(routine: Routine)
+
+    @Delete
+    suspend fun delete(routine: Routine)
 }
 
 @Database(
