@@ -1,6 +1,7 @@
 package com.example.entreno.data
 
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,21 +24,21 @@ class SettingsRepository(private val prefs: SharedPreferences) {
     val settings: StateFlow<Settings> = _settings.asStateFlow()
 
     fun setThemeMode(mode: ThemeMode) {
-        prefs.edit().putString(KEY_THEME, mode.name).apply()
+        prefs.edit { putString(KEY_THEME, mode.name) }
         _settings.update { it.copy(themeMode = mode) }
     }
 
     fun setWeightUnit(unit: WeightUnit) {
-        prefs.edit().putString(KEY_UNIT, unit.name).apply()
+        prefs.edit { putString(KEY_UNIT, unit.name) }
         _settings.update { it.copy(weightUnit = unit) }
     }
 
     fun setReminder(days: Set<Int>, hour: Int, minute: Int) {
-        prefs.edit()
-            .putStringSet(KEY_DAYS, days.map { it.toString() }.toSet())
-            .putInt(KEY_HOUR, hour)
-            .putInt(KEY_MINUTE, minute)
-            .apply()
+        prefs.edit {
+            putStringSet(KEY_DAYS, days.map { it.toString() }.toSet())
+            putInt(KEY_HOUR, hour)
+            putInt(KEY_MINUTE, minute)
+        }
         _settings.update { it.copy(reminderDays = days, reminderHour = hour, reminderMinute = minute) }
     }
 

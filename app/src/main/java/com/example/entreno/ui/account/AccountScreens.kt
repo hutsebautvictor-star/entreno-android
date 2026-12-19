@@ -1,8 +1,10 @@
 package com.example.entreno.ui.account
 
 import android.Manifest
+import android.app.TimePickerDialog
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -16,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MultiChoiceSegmentedButtonRow
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -41,9 +44,6 @@ import com.example.entreno.data.ThemeMode
 import com.example.entreno.data.WeightUnit
 import com.example.entreno.ui.OutlineSection
 import com.example.entreno.ui.Screen
-import android.app.TimePickerDialog
-import android.os.Build
-import androidx.compose.material3.MultiChoiceSegmentedButtonRow
 import java.util.Calendar
 
 @Composable
@@ -60,18 +60,13 @@ fun LoginScreen(
         return
     }
 
-    var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
-
     Screen("Entreno") {
         Text("Inicio de sesión")
-        AccountField("Correo electrónico", email, { email = it })
-        AccountField("Contraseña", password, { password = it }, isPassword = true)
-        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Button(
-            onClick = { onLogin(email, password) },
-            enabled = !state.isLoading && email.isNotBlank() && password.isNotBlank(),
-        ) { Text(if (state.isLoading) "Entrando..." else "Iniciar sesión") }
+        CredentialsForm(
+            state = state,
+            buttonText = if (state.isLoading) "Entrando..." else "Iniciar sesión",
+            onSubmit = onLogin,
+        )
         TextButton(onClick = onRegister) { Text("Crear cuenta") }
         Button(onClick = onOpenDemo) { Text("Ver demo") }
     }
@@ -84,19 +79,33 @@ fun RegisterScreen(
     onBack: () -> Unit,
 ) {
     var name by rememberSaveable { mutableStateOf("") }
-    var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
-
     Screen("Crear cuenta", onBack) {
         AccountField("Nombre", name, { name = it })
-        AccountField("Correo electrónico", email, { email = it })
-        AccountField("Contraseña", password, { password = it }, isPassword = true)
-        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Button(
-            onClick = { onRegister(name, email, password) },
-            enabled = !state.isLoading && name.isNotBlank() && email.isNotBlank() && password.isNotBlank(),
-        ) { Text(if (state.isLoading) "Creando cuenta..." else "Registrarse") }
+        CredentialsForm(
+            state = state,
+            buttonText = if (state.isLoading) "Creando cuenta..." else "Registrarse",
+            enabled = name.isNotBlank(),
+            onSubmit = { email, password -> onRegister(name, email, password) },
+        )
     }
+}
+
+@Composable
+private fun CredentialsForm(
+    state: AccountUiState,
+    buttonText: String,
+    enabled: Boolean = true,
+    onSubmit: (String, String) -> Unit,
+) {
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    AccountField("Correo electrónico", email, { email = it })
+    AccountField("Contraseña", password, { password = it }, isPassword = true)
+    state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    Button(
+        onClick = { onSubmit(email, password) },
+        enabled = enabled && !state.isLoading && email.isNotBlank() && password.isNotBlank(),
+    ) { Text(buttonText) }
 }
 
 @Composable
