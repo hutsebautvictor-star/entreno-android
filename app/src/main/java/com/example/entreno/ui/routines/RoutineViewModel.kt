@@ -22,6 +22,12 @@ class RoutineViewModel(private val repository: RoutineRepository) : ViewModel() 
         .catch { emit(RoutineUiState.Error) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RoutineUiState.Loading)
 
+    fun deleteRoutine(routine: Routine) {
+        viewModelScope.launch {
+            repository.deleteRoutine(routine)
+        }
+    }
+
     fun saveRoutine(routineId: Int?, name: String, exercises: String) {
         val cleanName = name.trim()
         val cleanExercises = exercises.trim()
