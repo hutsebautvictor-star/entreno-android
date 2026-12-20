@@ -25,7 +25,7 @@ import com.example.entreno.data.exerciseList
 import com.example.entreno.ui.ExercisePicker
 import com.example.entreno.ui.Screen
 import com.example.entreno.ui.factor
-import com.example.entreno.ui.formatKg
+import com.example.entreno.ui.summary
 
 @Composable
 fun WorkoutScreen(
@@ -67,18 +67,18 @@ fun WorkoutScreen(
                 modifier = Modifier.weight(1f),
             )
         }
-        val kg = weight.replace(',', '.').toDoubleOrNull()?.div(unit.factor)
-        val count = reps.toIntOrNull()
-        val validWeight = kg != null && kg in 0.0..10000.0
-        val validReps = count != null && count in 1..10000
-        if (weight.isNotEmpty() && !validWeight) {
+        val kg = weight.replace(',', '.').toDoubleOrNull()
+            ?.div(unit.factor)
+            ?.takeIf { it in 0.0..10000.0 }
+        val count = reps.toIntOrNull()?.takeIf { it in 1..10000 }
+        if (weight.isNotEmpty() && kg == null) {
             Text("Revisa el peso de la serie.", color = MaterialTheme.colorScheme.error)
         }
-        if (reps.isNotEmpty() && !validReps) {
+        if (reps.isNotEmpty() && count == null) {
             Text("Revisa el número de repeticiones.", color = MaterialTheme.colorScheme.error)
         }
         OutlinedButton(
-            enabled = validWeight && validReps && !workout.saving,
+            enabled = kg != null && count != null && !workout.saving,
             onClick = {
                 if (kg != null && count != null) {
                     workout.addSet(WorkoutSet(exerciseId = exercise.id, exerciseName = exercise.name,
@@ -90,7 +90,7 @@ fun WorkoutScreen(
         if (workout.sets.isNotEmpty()) {
             Text("Series registradas", style = MaterialTheme.typography.titleMedium)
             workout.sets.forEach {
-                Text("${it.exerciseName} · ${it.reps} × ${unit.formatKg(it.weightKg)}")
+                Text("${it.exerciseName} · ${it.summary(unit)}")
             }
             TextButton(onClick = workout::undo, enabled = !workout.saving) { Text("Deshacer última serie") }
         }

@@ -3,6 +3,7 @@ package com.example.entreno.data
 import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import androidx.core.content.edit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -52,11 +53,11 @@ class UserRepository(
     }
 
     fun logout() {
-        session.edit().remove(KEY_USER_ID).apply()
+        session.edit { remove(KEY_USER_ID) }
     }
 
     private fun saveSession(id: Int) {
-        session.edit().putInt(KEY_USER_ID, id).apply()
+        session.edit { putInt(KEY_USER_ID, id) }
     }
 
     private fun photoFile(userId: Int) = File(photosDir, "profile_$userId.jpg")

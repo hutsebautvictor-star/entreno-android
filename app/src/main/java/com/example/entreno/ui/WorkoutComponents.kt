@@ -14,7 +14,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.example.entreno.data.Exercise
 import com.example.entreno.data.WeightUnit
+import com.example.entreno.data.WorkoutSet
 import java.text.NumberFormat
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 val WeightUnit.factor: Double get() = if (this == WeightUnit.KG) 1.0 else 2.20462262
 
@@ -22,6 +25,12 @@ fun WeightUnit.formatKg(kg: Double): String {
     val number = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 2 }
     return "${number.format(kg * factor)} ${name.lowercase()}"
 }
+
+fun WorkoutSet.summary(unit: WeightUnit): String = "$reps × ${unit.formatKg(weightKg)}"
+
+@Composable
+fun rememberSessionDateFormat(pattern: String = "d MMM yyyy · HH:mm"): SimpleDateFormat =
+    remember(pattern) { SimpleDateFormat(pattern, Locale.forLanguageTag("es")) }
 
 @Composable
 fun ExercisePicker(exercises: List<Exercise>, selected: Exercise, onSelect: (String) -> Unit) {
